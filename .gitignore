@@ -1,0 +1,21 @@
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+.DS_Store
+*.local
+.vite
+
+# Editor / IDE
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+
+# Cloudflare
+.wrangler
+.dev.vars
