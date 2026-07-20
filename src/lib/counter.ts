@@ -18,23 +18,9 @@ export type ByteCounts = {
   shiftJis: number
 }
 
-export type SnsLimits = {
-  twitter: number
-  line: number
-  instagram: number
-  facebook: number
-}
-
-const SNS_LIMIT: SnsLimits = {
-  twitter: 140,
-  line: 10_000,
-  instagram: 2_200,
-  facebook: 63_206,
-}
-
 const RE_HIRAGANA = /[぀-ゟ]/
 const RE_KATAKANA = /[゠-ヿ]/
-const RE_KANJI = /[㐀-䶿一-鿿豈-﫿]/
+const RE_KANJI = /[㐀-䶿一-鿿豈-﫿]/
 const RE_HALFKANA = /[｡-ﾟ]/
 const RE_FULLWIDTH_ALNUM = /[０-９Ａ-Ｚａ-ｚ]/
 const RE_ALPHABET = /[A-Za-z]/
@@ -114,51 +100,10 @@ export function charTypeBreakdown(text: string): CharTypeBreakdown {
     else if (RE_ALPHABET.test(ch)) acc.alphabet += 1
     else if (RE_DIGIT.test(ch)) acc.digit += 1
     else if (/[!-/:-@[-`{-~]/.test(ch)) acc.symbol += 1
-    else if (/[　-〿！-｠ -⁯]/.test(ch)) acc.symbol += 1
+    else if (/[　-〿！-｠ -⁯]/.test(ch)) acc.symbol += 1
     else acc.other += 1
   }
   return acc
-}
-
-export function manuscriptPages(text: string, perPage = 400): number {
-  const n = countWithoutNewlines(text)
-  if (n === 0) return 0
-  return n / perPage
-}
-
-export function readingSeconds(text: string, cpm = 600): number {
-  const n = countWithoutWhitespace(text)
-  return n / (cpm / 60)
-}
-
-export function speakingSeconds(text: string, cpm = 300): number {
-  const n = countWithoutWhitespace(text)
-  return n / (cpm / 60)
-}
-
-export function snsRemaining(text: string): Record<keyof SnsLimits, number> {
-  const n = countCodePoints(text)
-  return {
-    twitter: SNS_LIMIT.twitter - n,
-    line: SNS_LIMIT.line - n,
-    instagram: SNS_LIMIT.instagram - n,
-    facebook: SNS_LIMIT.facebook - n,
-  }
-}
-
-export const SNS_LIMITS = SNS_LIMIT
-
-export function formatDuration(seconds: number): string {
-  if (seconds < 1) return '0 秒'
-  const total = Math.round(seconds)
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  const parts: string[] = []
-  if (h > 0) parts.push(`${h} 時間`)
-  if (m > 0) parts.push(`${m} 分`)
-  if (s > 0 || parts.length === 0) parts.push(`${s} 秒`)
-  return parts.join(' ')
 }
 
 export type Stats = {
@@ -169,10 +114,6 @@ export type Stats = {
   words: number
   bytes: ByteCounts
   types: CharTypeBreakdown
-  manuscript: number
-  readingSeconds: number
-  speakingSeconds: number
-  sns: Record<keyof SnsLimits, number>
 }
 
 export function computeStats(text: string): Stats {
@@ -184,9 +125,5 @@ export function computeStats(text: string): Stats {
     words: countWords(text),
     bytes: byteCounts(text),
     types: charTypeBreakdown(text),
-    manuscript: manuscriptPages(text),
-    readingSeconds: readingSeconds(text),
-    speakingSeconds: speakingSeconds(text),
-    sns: snsRemaining(text),
   }
 }
