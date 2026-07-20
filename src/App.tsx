@@ -1,11 +1,5 @@
 import { useMemo, useState, useCallback } from 'react'
-import { computeStats, formatDuration, SNS_LIMITS } from './lib/counter'
-
-const SAMPLE = `strcount へようこそ。
-
-このツールは、あなたの入力した文章をブラウザ内だけで処理し、文字数・行数・単語数・バイト数・原稿用紙換算・SNS 制限などを即時に表示します。
-
-Text is never sent to any server.`
+import { computeStats } from './lib/counter'
 
 export default function App() {
   const [text, setText] = useState('')
@@ -24,7 +18,6 @@ export default function App() {
   }, [text])
 
   const onReset = useCallback(() => setText(''), [])
-  const onSample = useCallback(() => setText(SAMPLE), [])
 
   return (
     <div className="min-h-full">
@@ -67,13 +60,6 @@ export default function App() {
             >
               {copied ? 'コピーしました' : 'コピー'}
             </button>
-            <button
-              type="button"
-              onClick={onSample}
-              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
-            >
-              サンプル入力
-            </button>
             <span className="ml-auto text-xs text-slate-500 dark:text-slate-400">
               {stats.total.toLocaleString()} 文字 / {stats.lines.toLocaleString()} 行
             </span>
@@ -101,22 +87,6 @@ export default function App() {
             <Row label="UTF-8" value={`${stats.bytes.utf8.toLocaleString()} B`} />
             <Row label="UTF-16" value={`${stats.bytes.utf16.toLocaleString()} B`} />
             <Row label="Shift_JIS (近似)" value={`${stats.bytes.shiftJis.toLocaleString()} B`} />
-          </Card>
-
-          <Card title="SNS 制限">
-            <SnsRow label="X (Twitter)" limit={SNS_LIMITS.twitter} remaining={stats.sns.twitter} />
-            <SnsRow label="LINE" limit={SNS_LIMITS.line} remaining={stats.sns.line} />
-            <SnsRow label="Instagram" limit={SNS_LIMITS.instagram} remaining={stats.sns.instagram} />
-            <SnsRow label="Facebook" limit={SNS_LIMITS.facebook} remaining={stats.sns.facebook} />
-          </Card>
-
-          <Card title="時間・原稿用紙">
-            <Row label="読了時間 (600 字/分・黙読)" value={formatDuration(stats.readingSeconds)} />
-            <Row label="発表時間 (300 字/分・音読)" value={formatDuration(stats.speakingSeconds)} />
-            <Row
-              label="原稿用紙 (400 字換算)"
-              value={`${stats.manuscript.toFixed(2)} 枚`}
-            />
           </Card>
 
           <Card title="文字種別">
@@ -210,29 +180,6 @@ function Row({ label, value }: { label: string; value: string }) {
     <div className="flex items-center justify-between px-4 py-2">
       <span className="text-slate-600 dark:text-slate-400">{label}</span>
       <span className="tabular-nums font-medium">{value}</span>
-    </div>
-  )
-}
-
-function SnsRow({ label, limit, remaining }: { label: string; limit: number; remaining: number }) {
-  const over = remaining < 0
-  const used = limit - remaining
-  const pct = Math.max(0, Math.min(100, (used / limit) * 100))
-  return (
-    <div className="px-4 py-2">
-      <div className="flex items-center justify-between">
-        <span className="text-slate-600 dark:text-slate-400">{label}</span>
-        <span className={`tabular-nums text-sm font-medium ${over ? 'text-red-600 dark:text-red-400' : ''}`}>
-          {over ? `-${(-remaining).toLocaleString()}` : `残 ${remaining.toLocaleString()}`}
-          <span className="ml-1 text-xs text-slate-400 dark:text-slate-500">/ {limit.toLocaleString()}</span>
-        </span>
-      </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-        <div
-          className={`h-full transition-all ${over ? 'bg-red-500' : 'bg-sky-500'}`}
-          style={{ width: `${over ? 100 : pct}%` }}
-        />
-      </div>
     </div>
   )
 }

@@ -8,9 +8,6 @@ import {
   countWithoutNewlines,
   countWithoutWhitespace,
   countWords,
-  formatDuration,
-  manuscriptPages,
-  snsRemaining,
 } from './counter'
 
 describe('countCodePoints', () => {
@@ -108,33 +105,6 @@ describe('charTypeBreakdown', () => {
   })
 })
 
-describe('manuscriptPages', () => {
-  it('divides by 400 by default (whole pages OK)', () => {
-    expect(manuscriptPages('a'.repeat(400))).toBe(1)
-    expect(manuscriptPages('a'.repeat(600))).toBe(1.5)
-  })
-  it('returns 0 for empty', () => {
-    expect(manuscriptPages('')).toBe(0)
-  })
-})
-
-describe('snsRemaining', () => {
-  it('twitter default is 140', () => {
-    expect(snsRemaining('').twitter).toBe(140)
-    expect(snsRemaining('abc').twitter).toBe(137)
-    expect(snsRemaining('a'.repeat(150)).twitter).toBe(-10)
-  })
-})
-
-describe('formatDuration', () => {
-  it('formats seconds / minutes / hours', () => {
-    expect(formatDuration(0)).toBe('0 秒')
-    expect(formatDuration(45)).toBe('45 秒')
-    expect(formatDuration(90)).toBe('1 分 30 秒')
-    expect(formatDuration(3665)).toBe('1 時間 1 分 5 秒')
-  })
-})
-
 describe('computeStats integration', () => {
   it('populates all fields', () => {
     const s = computeStats('Hello 世界\nこんにちは')
@@ -142,6 +112,6 @@ describe('computeStats integration', () => {
     expect(s.lines).toBe(2)
     expect(s.words).toBe(1)
     expect(s.bytes.utf8).toBeGreaterThan(0)
-    expect(s.sns.twitter).toBeLessThan(140)
+    expect(s.types.kanji).toBe(2)
   })
 })

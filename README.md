@@ -2,14 +2,13 @@
 
 文字数カウントに特化したブラウザ内完結の Web ツール。入力はサーバーに一切送信されず、ローカルで即時に集計します。
 
+本番: https://strcount.v41.me/
+
 ## 集計項目
 
 - 総文字数 / 改行を除く / 空白（全半角・タブ）を除く
 - 行数 / 単語数（英語ベース）
 - バイト数（UTF-8 / UTF-16 / Shift_JIS 近似）
-- SNS 制限残数（X / LINE / Instagram / Facebook）
-- 原稿用紙換算（400 字）
-- 読了時間（600 字/分）/ 発表時間（300 字/分）
 - 文字種別（漢字 / ひらがな / カタカナ / 半角カナ / 英字 / 数字 / 全角英数 / 記号 / 空白 / 改行 / その他）
 
 ## 開発
@@ -25,7 +24,16 @@ npm run preview    # dist をローカル配信
 
 ## デプロイ
 
-Cloudflare Pages に静的サイトとしてデプロイします。
+`main` への push で GitHub Actions が自動デプロイします（`.github/workflows/deploy.yml`）。
+
+必要なリポジトリ Secret:
+
+| Name | 用途 |
+|------|------|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare Pages `Edit` 権限のあるトークン |
+| `CLOUDFLARE_ACCOUNT_ID` | 対象アカウントの ID |
+
+手動デプロイ:
 
 ```bash
 npm run build
